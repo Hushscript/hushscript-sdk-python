@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING
 
 from ._errors import ApiError, describe_failure, forget_body, raise_for_response, redacted_cause
 from ._json import loads
@@ -11,8 +11,6 @@ if TYPE_CHECKING:
     import httpx
 
     from ._redact import Credentials
-
-T = TypeVar("T")
 
 
 class BadBodyError(ValueError):

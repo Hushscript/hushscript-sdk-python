@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any
 
 from hushscript._errors import NotFoundError, raise_for_response
 from hushscript._models import Job, UploadingProgress
@@ -40,8 +40,6 @@ if TYPE_CHECKING:
 
     from .session import AsyncSession
     from .upload import Created
-
-T = TypeVar("T")
 
 
 async def create(session: AsyncSession, body: Mapping[str, object]) -> Created:

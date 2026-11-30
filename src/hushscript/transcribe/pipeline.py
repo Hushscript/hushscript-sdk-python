@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Final, TypeVar
+from typing import TYPE_CHECKING, Final
 
 from hushscript._errors import (
     HushscriptError,
@@ -42,7 +42,6 @@ if TYPE_CHECKING:
 UPLOADING: Final = "uploading"
 RESUME_NOTE: Final = "The job exists on the server. Resume it with this token: "
 SENT_NOTE: Final = "The create request was sent, so the job may exist. Idempotency key: "
-T = TypeVar("T")
 
 
 @dataclass(slots=True)

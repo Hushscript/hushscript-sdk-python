@@ -53,7 +53,8 @@ dev = [
   "hatchling==1.33.0",
   "cyclonedx-bom==9.0.1",
 ]
-# Atheris ships wheels for Python 3.14 only, so it stays out of the default dev group.
+# Atheris 3.1.0 ships wheels for Linux x86_64 only (Python 3.12 to 3.14), so it stays out of the default dev
+# group and is used on 3.14 there.
 fuzz = ["atheris==3.1.0; python_version == '3.14'"]
 
 [tool.hatch.build.targets.wheel]

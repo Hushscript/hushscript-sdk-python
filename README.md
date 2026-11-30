@@ -460,7 +460,8 @@ CONFORMANCE_CONTEXT=../hushscript-sdk-conformance CONFORMANCE_DIR=../hushscript-
 `CONFORMANCE_DIR`, which defaults to `../hushscript-sdk-conformance`; the hint-rendering test fails
 without them.
 
-`fuzz/fuzz_bodies.py` is an Atheris harness for the response mappers and the error parser. Run it on Python 3.14 with
+`fuzz/fuzz_bodies.py` is an Atheris harness for the response mappers and the error parser. Run it on Linux x86_64
+with Python 3.14 (Atheris ships no wheels for other platforms) using
 `uv sync --group fuzz && PYTHONPATH=src python fuzz/fuzz_bodies.py -max_total_time=60`. The same property runs under
 Hypothesis in `tests/test_fuzz_target.py`, so `just test` needs no fuzzer.
 

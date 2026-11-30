@@ -3,7 +3,7 @@ from __future__ import annotations
 import traceback
 from dataclasses import dataclass
 from dataclasses import fields as fields_of
-from typing import TYPE_CHECKING, Final, TypeVar
+from typing import TYPE_CHECKING, Final
 
 from hushscript._config import acceptable_token
 from hushscript._errors import (
@@ -38,8 +38,6 @@ if TYPE_CHECKING:
 
 CLAIM_ROUTE: Final = "POST /v1/agent/accounts/{signup_id}/claim"
 ROTATE_ROUTE: Final = "POST /v1/agent/credentials/rotate"
-
-T = TypeVar("T")
 
 
 def _repr_without(value: DataclassInstance, secret: str) -> str:

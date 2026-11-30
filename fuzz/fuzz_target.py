@@ -3,6 +3,7 @@ API answer, the SDK returns a value or raises a HushscriptError, and nothing els
 
 from __future__ import annotations
 
+from contextlib import suppress
 from typing import TYPE_CHECKING, Final
 
 import httpx
@@ -42,10 +43,8 @@ FAILURE_STATUSES: Final = (400, 401, 402, 403, 404, 409, 413, 429, 500, 503)
 def check(data: bytes) -> None:
     success = httpx.Response(200, content=data, headers=JSON, request=REQUEST)
     for mapper in MAPPERS:
-        try:
+        with suppress(HushscriptError):
             parsed(success, CREDENTIALS, mapper)
-        except HushscriptError:
-            continue
     for status in FAILURE_STATUSES:
         failure = httpx.Response(status, content=data, headers=JSON, request=REQUEST)
         try:

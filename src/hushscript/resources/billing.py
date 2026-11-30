@@ -4,7 +4,7 @@ import asyncio
 import re
 import uuid
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Final, TypeVar, cast
+from typing import TYPE_CHECKING, Final, cast
 
 from hushscript._errors import (
     HushscriptError,
@@ -39,7 +39,6 @@ if TYPE_CHECKING:
 
 PURCHASE_KEY: Final = re.compile(r"[A-Za-z0-9_-]{1,128}")
 OK: Final = "ok"
-T = TypeVar("T")
 
 
 @dataclass(frozen=True, slots=True)
