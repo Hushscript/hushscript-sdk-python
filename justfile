@@ -15,17 +15,17 @@ conformance_ref := `tr -d '[:space:]' < conformance-ref`
 export CONFORMANCE_CONTEXT := env("CONFORMANCE_CONTEXT", "https://github.com/Hushscript/hushscript-sdk-conformance.git#" + conformance_ref)
 # No scenario may be skipped: an unmapped op fails the conformance run.
 export CONFORMANCE_STRICT := env("CONFORMANCE_STRICT", "1")
-floor := "3.10"
-release_runtime := "3.11"
+floor := "3.14"
+release_runtime := "3.14"
 newest := "3.15"
-mutation_runtime := "3.11"
-versions := "3.10 3.11 3.12 3.13 3.14 3.15"
+mutation_runtime := "3.14"
+versions := "3.14 3.15"
 
-# unit tests with coverage on Python 3.10 (default) through 3.15; no network beyond the mock; reads fixtures from CONFORMANCE_DIR (default ../hushscript-sdk-conformance)
+# unit tests with coverage on Python 3.14 (default) and 3.15; no network beyond the mock; reads fixtures from CONFORMANCE_DIR (default ../hushscript-sdk-conformance)
 test version=floor:
     #!/usr/bin/env bash
     set -euo pipefail
-    case "{{version}}" in 3.10|3.11|3.12|3.13|3.14|3.15) ;; *) echo "version must be 3.10, 3.11, 3.12, 3.13, 3.14 or 3.15" >&2; exit 1 ;; esac
+    case "{{version}}" in 3.14|3.15) ;; *) echo "version must be 3.14 or 3.15" >&2; exit 1 ;; esac
     export PYTHON_VERSION={{version}}
     trap 'docker compose down --remove-orphans >/dev/null 2>&1 || true' EXIT
     # The tests read the conformance repo's fixtures (hint-rendering.json); the checkout is
@@ -38,7 +38,7 @@ test version=floor:
 mutation version=mutation_runtime:
     #!/usr/bin/env bash
     set -euo pipefail
-    case "{{version}}" in 3.11|3.14) ;; *) echo "mutation version must be 3.11 or 3.14" >&2; exit 1 ;; esac
+    case "{{version}}" in 3.14) ;; *) echo "mutation version must be 3.14" >&2; exit 1 ;; esac
     export PYTHON_VERSION={{version}}
     trap 'docker compose down --remove-orphans >/dev/null 2>&1 || true' EXIT
     extra=(-v "$(realpath "${CONFORMANCE_DIR:-../hushscript-sdk-conformance}")":/conformance:ro -e CONFORMANCE_DIR=/conformance)
@@ -49,7 +49,7 @@ mutation version=mutation_runtime:
 conformance version=floor:
     #!/usr/bin/env bash
     set -euo pipefail
-    case "{{version}}" in 3.10|3.11|3.12|3.13|3.14|3.15) ;; *) echo "version must be 3.10, 3.11, 3.12, 3.13, 3.14 or 3.15" >&2; exit 1 ;; esac
+    case "{{version}}" in 3.14|3.15) ;; *) echo "version must be 3.14 or 3.15" >&2; exit 1 ;; esac
     export PYTHON_VERSION={{version}}
     trap 'docker compose down --remove-orphans >/dev/null 2>&1 || true' EXIT
     docker compose build mock conformance
@@ -59,7 +59,7 @@ conformance version=floor:
 examples version=floor:
     #!/usr/bin/env bash
     set -euo pipefail
-    case "{{version}}" in 3.10|3.11|3.12|3.13|3.14|3.15) ;; *) echo "version must be 3.10, 3.11, 3.12, 3.13, 3.14 or 3.15" >&2; exit 1 ;; esac
+    case "{{version}}" in 3.14|3.15) ;; *) echo "version must be 3.14 or 3.15" >&2; exit 1 ;; esac
     export PYTHON_VERSION={{version}}
     trap 'docker compose down --remove-orphans >/dev/null 2>&1 || true' EXIT
     docker compose build mock examples
@@ -69,7 +69,7 @@ examples version=floor:
 lint version=floor:
     #!/usr/bin/env bash
     set -euo pipefail
-    case "{{version}}" in 3.10|3.11|3.12|3.13|3.14|3.15) ;; *) echo "version must be 3.10, 3.11, 3.12, 3.13, 3.14 or 3.15" >&2; exit 1 ;; esac
+    case "{{version}}" in 3.14|3.15) ;; *) echo "version must be 3.14 or 3.15" >&2; exit 1 ;; esac
     export PYTHON_VERSION={{version}}
     trap 'docker compose down --remove-orphans >/dev/null 2>&1 || true' EXIT
     docker compose build mock lint
@@ -96,7 +96,7 @@ lint version=floor:
 build version=floor:
     #!/usr/bin/env bash
     set -euo pipefail
-    case "{{version}}" in 3.10|3.11|3.12|3.13|3.14|3.15) ;; *) echo "version must be 3.10, 3.11, 3.12, 3.13, 3.14 or 3.15" >&2; exit 1 ;; esac
+    case "{{version}}" in 3.14|3.15) ;; *) echo "version must be 3.14 or 3.15" >&2; exit 1 ;; esac
     export PYTHON_VERSION={{version}}
     docker build --quiet --target dev --build-arg PYTHON_VERSION={{version}} -f docker/dev.Dockerfile -t "hushscript-python-dev:py{{version}}" .
     docker build --quiet --target proddeps --build-arg PYTHON_VERSION={{version}} -f docker/dev.Dockerfile -t "hushscript-python-proddeps:py{{version}}" .
@@ -147,13 +147,13 @@ regen spec="":
     docker compose build regen
     docker compose run --rm ${extra[@]+"${extra[@]}"} regen timeout 600 python scripts/generate.py ${spec:+"$spec"}
 
-# lint, then test and conformance, then examples, then build on each version; no argument runs Python 3.10 through 3.15
+# lint, then test and conformance, then examples, then build on each version; no argument runs Python 3.14 and 3.15
 ci version="":
     #!/usr/bin/env bash
     set -euo pipefail
     if [ -n "{{version}}" ]; then versions="{{version}}"; else versions="{{versions}}"; fi
     for v in $versions; do
-      case "$v" in 3.10|3.11|3.12|3.13|3.14|3.15) ;; *) echo "unsupported Python version: $v" >&2; exit 1 ;; esac
+      case "$v" in 3.14|3.15) ;; *) echo "unsupported Python version: $v" >&2; exit 1 ;; esac
     done
     for v in $versions; do
       just lint "$v"
