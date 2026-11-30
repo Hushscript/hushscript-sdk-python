@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from urllib.parse import urlsplit
 
 WORKFLOW = Path(__file__).parent.parent / ".github/workflows/publish.yml"
 
@@ -18,7 +19,12 @@ def endpoints_of(job: str) -> set[str]:
     return set(match.group(1).split())
 
 
+def host_and_port(endpoint: str) -> tuple[str | None, int | None]:
+    parsed = urlsplit(f"//{endpoint}")
+    return parsed.hostname, parsed.port
+
+
 def test_the_publish_job_may_pull_the_action_image() -> None:
     allowed = endpoints_of("publish")
     assert {"ghcr.io:443", "pkg-containers.githubusercontent.com:443"} <= allowed
-    assert "upload.pypi.org:443" in allowed
+    assert ("upload.pypi.org", 443) in {host_and_port(endpoint) for endpoint in allowed}
