@@ -220,7 +220,7 @@ def _rotate_usable(fields: dict[str, object]) -> bool:
 def _decode(response: httpx.Response) -> dict[str, object]:
     try:
         return as_dict(loads(response.content)) or {}
-    except (ValueError, RecursionError):
+    except ValueError, RecursionError:
         return {}
 
 
@@ -280,7 +280,7 @@ def _register(seen: Secret | None, credentials: Credentials) -> None:
         credentials.remember(seen.reveal().strip())
 
 
-def settle(
+def settle[T](
     response: httpx.Response,
     credentials: Credentials,
     route: str,

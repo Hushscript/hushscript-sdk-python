@@ -7,7 +7,6 @@ import json
 import logging
 from typing import TYPE_CHECKING
 
-import async_timeout
 import httpx
 import pytest
 
@@ -142,7 +141,7 @@ async def test_a_part_finishing_direct_as_the_upload_switches_is_sent_again(
 
     async def delayed(request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith("/__r2/job_1/2"):
-            async with async_timeout.timeout(10):
+            async with asyncio.timeout(10):
                 while not api.part_calls:  # noqa: ASYNC110
                     await asyncio.sleep(0.001)
         return await handler(request)
@@ -299,8 +298,8 @@ async def test_a_cancelled_call_stays_a_cancellation_and_names_the_way_back(
 async def test_a_timeout_around_the_call_still_works(monkeypatch: pytest.MonkeyPatch) -> None:
     api = FakeApi(processing_polls=10**9)
     hs = async_hs_for(monkeypatch, api)
-    with pytest.raises(asyncio.TimeoutError):
-        async with async_timeout.timeout(0.05):
+    with pytest.raises(TimeoutError):
+        async with asyncio.timeout(0.05):
             await hs.transcribe(media(), duration_seconds=100, wait_timeout=10**9)
 
 

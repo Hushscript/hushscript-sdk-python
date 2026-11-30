@@ -2,10 +2,9 @@ from __future__ import annotations
 
 import platform
 from contextlib import asynccontextmanager, contextmanager
-from typing import TYPE_CHECKING, BinaryIO
+from typing import TYPE_CHECKING, BinaryIO, Self
 
 import httpx
-from typing_extensions import Self
 
 from ._clock import Clock, SystemClock
 from ._config import PART_TIMEOUT, Config, resolve_config, resolve_tokenless_config
@@ -578,7 +577,7 @@ class AsyncHushscript:
         data_region: str | None = None,
         dry_run: bool = False,
         base_url: str | None = None,
-        timeout: float = 60,
+        timeout: float = 60,  # noqa: ASYNC109  the HTTP timeout of the client, not an asyncio deadline
         log_level: str | None = None,
         clock: Clock | None = None,
     ) -> AgentSignup:
@@ -602,7 +601,7 @@ class AsyncHushscript:
         claim_secret: str,
         *,
         base_url: str | None = None,
-        timeout: float = 60,
+        timeout: float = 60,  # noqa: ASYNC109  the HTTP timeout of the client, not an asyncio deadline
         log_level: str | None = None,
         clock: Clock | None = None,
     ) -> AgentAccount:

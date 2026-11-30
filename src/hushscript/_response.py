@@ -56,7 +56,9 @@ def json_body(response: httpx.Response, credentials: Credentials) -> object:
     raise failed
 
 
-def parsed(response: httpx.Response, credentials: Credentials, parse: Callable[[object], T]) -> T:
+def parsed[T](
+    response: httpx.Response, credentials: Credentials, parse: Callable[[object], T]
+) -> T:
     """`parse` of the JSON of a 2xx response; a body it cannot use is `bad_response`."""
     body = json_body(response, credentials)
     try:

@@ -3,8 +3,8 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Mapping  # the Shape alias is built at runtime
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from typing import Final, TypeAlias
+from datetime import UTC, datetime, timedelta
+from typing import Final
 
 from ._json import as_dict, as_list
 from ._response import BadBodyError
@@ -13,7 +13,7 @@ INT_LIMIT: Final = 2**63
 """Whole numbers in a body stay inside a signed 64-bit range, as the API's own counters do."""
 MAX_UNIX_SECONDS: Final = 253_402_300_799
 """9999-12-31T23:59:59Z: the last instant a `datetime` holds."""
-_EPOCH: Final = datetime(1970, 1, 1, tzinfo=timezone.utc)
+_EPOCH: Final = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,7 +36,7 @@ class Problem:
         return f"{where}: expected {self.expected}" if where else f"expected {self.expected}"
 
 
-Shape: TypeAlias = Callable[[object], Problem | None]
+type Shape = Callable[[object], Problem | None]
 
 
 def _whole(value: object) -> int | None:

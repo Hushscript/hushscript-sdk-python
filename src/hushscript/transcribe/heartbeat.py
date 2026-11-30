@@ -47,7 +47,7 @@ class Heartbeat:
         while not self._clock.wait(self._stop, HEARTBEAT_INTERVAL):
             try:
                 ping()
-            except HushscriptError as failure:  # noqa: PERF203  # recover per ping
+            except HushscriptError as failure:  # recover per ping
                 if not self._keep_going(failure):
                     return
             except Exception as failure:  # noqa: BLE001  # a ping that breaks must not end the beat
