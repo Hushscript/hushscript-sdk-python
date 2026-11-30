@@ -55,7 +55,7 @@ dev = [
 ]
 # Atheris 3.1.0 ships wheels for Linux x86_64 only (Python 3.12 to 3.14), so it stays out of the default dev
 # group and is used on 3.14 there.
-fuzz = ["atheris==3.1.0; python_version == '3.14'"]
+fuzz = ["atheris==3.1.0; python_version == '3.14' and sys_platform == 'linux' and platform_machine == 'x86_64'"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/hushscript"]
