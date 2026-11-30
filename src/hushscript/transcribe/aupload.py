@@ -1,13 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-import sys
 from typing import TYPE_CHECKING
-
-import anyio
-
-if sys.version_info < (3, 11):
-    from exceptiongroup import ExceptionGroup
 
 from hushscript._errors import NetworkError, raise_for_response
 from hushscript._http import STREAM_EXTENSION, release
@@ -75,9 +69,9 @@ class AsyncUploader:
                 on_bytes(self._sent)
 
         try:
-            async with anyio.create_task_group() as group:
+            async with asyncio.TaskGroup() as group:
                 for _ in range(self._width):
-                    group.start_soon(worker)
+                    group.create_task(worker())
         except ExceptionGroup as failed:
             raise failed.exceptions[0] from None
 

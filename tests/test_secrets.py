@@ -8,7 +8,7 @@ import json
 import logging
 import pickle
 import pprint
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, cast
 
 import httpx
@@ -213,7 +213,7 @@ def with_secrets() -> list[tuple[object, str]]:
                 CLAIM_SECRET,
                 "https://checkout.test/pay",
                 to_money(599, "USD"),
-                datetime.fromtimestamp(1_700_001_800, tz=timezone.utc),
+                datetime.fromtimestamp(1_700_001_800, tz=UTC),
             ),
             CLAIM_SECRET,
         ),

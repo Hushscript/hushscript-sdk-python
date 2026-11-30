@@ -3,7 +3,7 @@ from __future__ import annotations
 import traceback
 from dataclasses import dataclass
 from dataclasses import fields as fields_of
-from typing import TYPE_CHECKING, Final, TypeVar
+from typing import TYPE_CHECKING, Final
 
 from hushscript._config import acceptable_token
 from hushscript._errors import (
@@ -38,8 +38,6 @@ if TYPE_CHECKING:
 
 CLAIM_ROUTE: Final = "POST /v1/agent/accounts/{signup_id}/claim"
 ROTATE_ROUTE: Final = "POST /v1/agent/credentials/rotate"
-
-T = TypeVar("T")
 
 
 def _repr_without(value: DataclassInstance, secret: str) -> str:
@@ -220,7 +218,7 @@ def _rotate_usable(fields: dict[str, object]) -> bool:
 def _decode(response: httpx.Response) -> dict[str, object]:
     try:
         return as_dict(loads(response.content)) or {}
-    except (ValueError, RecursionError):
+    except ValueError, RecursionError:
         return {}
 
 
@@ -280,7 +278,7 @@ def _register(seen: Secret | None, credentials: Credentials) -> None:
         credentials.remember(seen.reveal().strip())
 
 
-def settle(
+def settle[T](
     response: httpx.Response,
     credentials: Credentials,
     route: str,

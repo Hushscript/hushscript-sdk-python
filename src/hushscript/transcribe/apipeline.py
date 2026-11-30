@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any
 
 from hushscript._errors import NotFoundError, raise_for_response
 from hushscript._models import Job, UploadingProgress
@@ -41,8 +41,6 @@ if TYPE_CHECKING:
     from .session import AsyncSession
     from .upload import Created
 
-T = TypeVar("T")
-
 
 async def create(session: AsyncSession, body: Mapping[str, object]) -> Created:
     response = await session.http.post("/v1/uploads", json=body)
@@ -78,7 +76,7 @@ async def fetch_transcript(session: AsyncSession, job: Job) -> Transcript:
     )
 
 
-async def _supervised(
+async def _supervised[T](
     heartbeat: Heartbeat, ping: Callable[[], Awaitable[None]], work: Awaitable[T]
 ) -> T:
     """Runs `work` beside the heartbeat. A heartbeat that ends in `unauthorized` cancels the work
@@ -154,7 +152,7 @@ async def _after_create(  # the upload, wait and fetch that follow a create
     return await fetch_transcript(session, job)
 
 
-async def annotated(tracker: Tracker, run: Callable[[], Awaitable[T]]) -> T:
+async def annotated[T](tracker: Tracker, run: Callable[[], Awaitable[T]]) -> T:
     """`pipeline.annotated` for the asyncio client."""
     try:
         return await run()

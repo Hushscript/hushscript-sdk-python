@@ -2,12 +2,11 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Final, TypeVar
+from typing import TYPE_CHECKING, Final
 
 from hushscript._errors import (
     HushscriptError,
     NotFoundError,
-    add_note,
     raise_for_response,
     unexpected_error,
 )
@@ -43,7 +42,6 @@ if TYPE_CHECKING:
 UPLOADING: Final = "uploading"
 RESUME_NOTE: Final = "The job exists on the server. Resume it with this token: "
 SENT_NOTE: Final = "The create request was sent, so the job may exist. Idempotency key: "
-T = TypeVar("T")
 
 
 @dataclass(slots=True)
@@ -72,7 +70,7 @@ def note_interrupt(tracker: Tracker, interrupted: BaseException) -> None:
     """Spec 7.4 and R26: an interrupt is never converted (asyncio.timeout and task groups depend on
     it); once the create is out, the way back to the job rides along as a note."""
     if tracker.sent:
-        add_note(interrupted, tracker.note())
+        interrupted.add_note(tracker.note())
 
 
 def annotate(tracker: Tracker, failure: Exception) -> HushscriptError:
@@ -98,7 +96,7 @@ def annotate(tracker: Tracker, failure: Exception) -> HushscriptError:
     return failed
 
 
-def annotated(tracker: Tracker, run: Callable[[], T]) -> T:
+def annotated[T](tracker: Tracker, run: Callable[[], T]) -> T:
     """`run()`, where every failure after the create went out is an SDK error that carries the key
     and the token (spec 7.3)."""
     try:

@@ -5,7 +5,6 @@ import random
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Final, cast
 
-import async_timeout
 import httpx
 
 from ._config import PART_TIMEOUT
@@ -13,7 +12,6 @@ from ._errors import (
     HushscriptError,
     NetworkError,
     OutcomeUnknownError,
-    add_note,
     describe_failure,
     mark_unsent,
     parse_retry_after,
@@ -100,7 +98,7 @@ def _label(request: httpx.Request) -> str:
 def _idempotency_key(request: httpx.Request) -> str | None:
     try:
         parsed: object = loads(request.content)
-    except (ValueError, RecursionError, httpx.RequestNotRead):
+    except ValueError, RecursionError, httpx.RequestNotRead:
         return None
     key = (as_dict(parsed) or {}).get(IDEMPOTENCY_FIELD)
     return key if isinstance(key, str) and key else None
@@ -109,7 +107,7 @@ def _idempotency_key(request: httpx.Request) -> str | None:
 def _slug_of(body: bytes) -> str | None:
     try:
         parsed: object = loads(body)
-    except (ValueError, RecursionError):
+    except ValueError, RecursionError:
         return None
     slug = (as_dict(parsed) or {}).get("error")
     return slug if isinstance(slug, str) else None
@@ -450,7 +448,7 @@ class _Attempt:
         text = (
             f"Cancelled after {self.request.method} {self.label} was sent: its outcome is unknown."
         )
-        add_note(cancelled, f"{text} {hint}" if hint else text)
+        cancelled.add_note(f"{text} {hint}" if hint else text)
 
 
 class RetryingTransport(httpx.BaseTransport):
@@ -604,7 +602,7 @@ class AsyncRetryingTransport(httpx.AsyncBaseTransport):
         """One attempt, held to its deadline even while blocked on the network. Only the expiry of
         this timeout becomes a failure; a cancellation from the caller passes through."""
         try:
-            async with async_timeout.timeout(max(attempt.remaining(), 0.0)):
+            async with asyncio.timeout(max(attempt.remaining(), 0.0)):
                 response = await self._inner.handle_async_request(attempt.request)
                 attempt.answered = attempt.maybe_sent = True
                 try:
@@ -614,7 +612,7 @@ class AsyncRetryingTransport(httpx.AsyncBaseTransport):
                 except BaseException:
                     await response.aclose()
                     raise
-        except asyncio.TimeoutError as expired:
+        except TimeoutError as expired:
             raise httpx.ReadTimeout(
                 f"the request took longer than {attempt.budget:g} s", request=attempt.request
             ) from expired

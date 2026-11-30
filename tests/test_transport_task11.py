@@ -7,7 +7,6 @@ import asyncio
 import threading
 from typing import TYPE_CHECKING
 
-import async_timeout
 import httpx
 import pytest
 
@@ -167,8 +166,8 @@ async def test_async_a_request_blocked_on_the_network_is_cut_at_its_deadline() -
 async def test_async_a_caller_timeout_is_not_taken_for_ours() -> None:
     transport = AsyncRetryingTransport(_Hangs(), settings_for(FakeClock()))
     async with httpx.AsyncClient(base_url="http://127.0.0.1:4010", transport=transport) as client:
-        with pytest.raises(asyncio.TimeoutError):
-            async with async_timeout.timeout(0.05):
+        with pytest.raises(TimeoutError):
+            async with asyncio.timeout(0.05):
                 await client.get("/v1/account")
 
 

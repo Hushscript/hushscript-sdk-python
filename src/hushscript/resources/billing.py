@@ -4,12 +4,11 @@ import asyncio
 import re
 import uuid
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Final, TypeVar, cast
+from typing import TYPE_CHECKING, Final, cast
 
 from hushscript._errors import (
     HushscriptError,
     PaymentMethodRequiredError,
-    add_note,
     is_unsent,
     raise_for_response,
     unexpected_error,
@@ -40,7 +39,6 @@ if TYPE_CHECKING:
 
 PURCHASE_KEY: Final = re.compile(r"[A-Za-z0-9_-]{1,128}")
 OK: Final = "ok"
-T = TypeVar("T")
 
 
 @dataclass(frozen=True, slots=True)
@@ -359,13 +357,12 @@ def purchase_body(
 
 
 def _interrupted(interrupted: BaseException, key: str) -> None:
-    add_note(
-        interrupted,
-        f"The purchase request was sent, so the card may have been charged. Idempotency key: {key}",
+    interrupted.add_note(
+        f"The purchase request was sent, so the card may have been charged. Idempotency key: {key}"
     )
 
 
-def sent_purchase(key: str, credentials: Credentials, send: Callable[[], T]) -> T:
+def sent_purchase[T](key: str, credentials: Credentials, send: Callable[[], T]) -> T:
     """From the moment the purchase request goes out the card may have been charged, so every error
     carries the key (spec 6.5), whatever its kind; an interrupt is never converted, and carries it
     as a note. A failure of the SDK's own is raised once the handler has ended, so the unredacted
@@ -385,7 +382,7 @@ def sent_purchase(key: str, credentials: Credentials, send: Callable[[], T]) -> 
     raise failed
 
 
-async def sent_purchase_async(
+async def sent_purchase_async[T](
     key: str, credentials: Credentials, send: Callable[[], Awaitable[T]]
 ) -> T:
     """`sent_purchase` for the asyncio client."""

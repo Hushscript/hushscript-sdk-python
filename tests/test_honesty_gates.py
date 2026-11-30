@@ -8,6 +8,7 @@ import runpy
 import subprocess
 import sys
 import threading
+import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -21,11 +22,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from hushscript import AsyncHushscript
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:
-    import tomli as tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
 

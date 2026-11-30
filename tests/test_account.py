@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from fractions import Fraction
 
 import httpx
@@ -37,7 +37,7 @@ def test_balance_reads_the_account_net_of_holds(monkeypatch: pytest.MonkeyPatch)
     balance = hs.balance()
     assert isinstance(balance, Balance)
     assert (balance.seconds, balance.minutes, balance.held_seconds) == (7260, 121, 30)
-    assert balance.expires_at == datetime(2027, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
+    assert balance.expires_at == datetime(2027, 1, 2, 3, 4, 5, tzinfo=UTC)
     assert balance.purchases_remaining == 2
     assert routes.requests[0].url.path == "/v1/account"
 
