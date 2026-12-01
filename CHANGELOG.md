@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.0](https://github.com/Hushscript/hushscript-sdk-python/compare/v1.2.1...v1.3.0) (2026-12-01)
+
+
+### Features
+
+* require python 3.14 ([683f5f8](https://github.com/Hushscript/hushscript-sdk-python/commit/683f5f89df41125a58295f88d02c6fcef218aec6))
+
+
+### Bug Fixes
+
+* compare the allowed endpoint host and port exactly in the release files test ([73f8763](https://github.com/Hushscript/hushscript-sdk-python/commit/73f8763e3ca29ec2904f37a2855efe09dc4b99d3))
+* **deps:** drop async-timeout, exceptiongroup, typing-extensions and anyio runtime dependencies ([a854183](https://github.com/Hushscript/hushscript-sdk-python/commit/a8541838c2160121b866e17fc91a927f3f12144f))
+* install typos from a hash-pinned requirements file ([bccd960](https://github.com/Hushscript/hushscript-sdk-python/commit/bccd960e24f199d7558f2eb425044dbef738e84c))
+
 ## [1.2.1](https://github.com/Hushscript/hushscript-sdk-python/compare/v1.2.0...v1.2.1) (2026-11-27)
 
 
