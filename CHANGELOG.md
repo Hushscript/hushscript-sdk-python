@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.0](https://github.com/Hushscript/hushscript-sdk-python/compare/v1.2.1...v1.3.0) (2026-12-01)
+
+
+### Features
+
+* require Python 3.14 or later (was 3.10); CI tests 3.14 and 3.15 ([683f5f8](https://github.com/Hushscript/hushscript-sdk-python/commit/683f5f89df41125a58295f88d02c6fcef218aec6))
+
+### Dependencies
+
+* runtime dependencies are now `httpx`, `mutagen` and `attrs` only: `typing-extensions`, `anyio`, `async-timeout` and `exceptiongroup` are no longer required, since Python 3.14 covers them ([a854183](https://github.com/Hushscript/hushscript-sdk-python/commit/a8541838c2160121b866e17fc91a927f3f12144f))
+* `httpx` >=0.29.0,<0.30 (was >=0.28.1,<0.29)
+
 ## [1.2.1](https://github.com/Hushscript/hushscript-sdk-python/compare/v1.2.0...v1.2.1) (2026-11-27)
 
 
