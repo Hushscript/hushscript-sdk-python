@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import math
 import re
-import sys
 import traceback
 from typing import TYPE_CHECKING, Any, ClassVar, Final
 
@@ -17,15 +16,6 @@ from .generated.scopes import OPERATION_SCOPES
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
-
-
-def add_note(error: BaseException, note: str) -> None:
-    if sys.version_info >= (3, 11):
-        error.add_note(note)
-    else:
-        notes = getattr(error, "__notes__", [])
-        notes.append(note)
-        vars(error)["__notes__"] = notes
 
 
 _PLACEHOLDER: Final = re.compile(r"\{(\w+)\}")
@@ -495,7 +485,7 @@ def _scrub_queries(value: object) -> object:
 def _parse_body(response: httpx.Response, credentials: Credentials) -> dict[str, object]:
     try:
         parsed: object = _scrub_queries(credentials.scrub_value(loads(response.content)))
-    except (ValueError, RecursionError):  # not JSON, or nested past what the parser reads
+    except ValueError, RecursionError:  # not JSON, or nested past what the parser reads
         return {}
     finally:
         forget_body(response)

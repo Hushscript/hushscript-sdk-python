@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING
 
 from ._errors import ApiError, describe_failure, forget_body, raise_for_response, redacted_cause
 from ._json import loads
@@ -11,8 +11,6 @@ if TYPE_CHECKING:
     import httpx
 
     from ._redact import Credentials
-
-T = TypeVar("T")
 
 
 class BadBodyError(ValueError):
@@ -56,7 +54,9 @@ def json_body(response: httpx.Response, credentials: Credentials) -> object:
     raise failed
 
 
-def parsed(response: httpx.Response, credentials: Credentials, parse: Callable[[object], T]) -> T:
+def parsed[T](
+    response: httpx.Response, credentials: Credentials, parse: Callable[[object], T]
+) -> T:
     """`parse` of the JSON of a 2xx response; a body it cannot use is `bad_response`."""
     body = json_body(response, credentials)
     try:

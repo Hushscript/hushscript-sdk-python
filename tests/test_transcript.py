@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import fields, replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, cast
 
 import httpx
@@ -41,9 +41,9 @@ def test_a_transcript_carries_the_typed_fields_of_the_body() -> None:
     )
     t = Transcript.from_api(body)
     assert (t.id, t.title, t.language, t.duration_seconds) == ("tr_1", "Weekly sync", None, 24)
-    assert t.created_at == datetime(2023, 11, 14, 22, 13, 20, tzinfo=timezone.utc)
-    assert t.updated_at.tzinfo is timezone.utc
-    assert t.auto_delete_at == datetime(2023, 11, 15, 22, 13, 20, tzinfo=timezone.utc)
+    assert t.created_at == datetime(2023, 11, 14, 22, 13, 20, tzinfo=UTC)
+    assert t.updated_at.tzinfo is UTC
+    assert t.auto_delete_at == datetime(2023, 11, 15, 22, 13, 20, tzinfo=UTC)
     assert (t.tags, t.edited, t.languages, t.cleaned) == (["a", "b"], True, [], None)
     assert t.utterances[0].text == "Hi."
     assert isinstance(t.duration_seconds, int)

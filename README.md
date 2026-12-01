@@ -58,8 +58,7 @@ Every call has an asyncio twin on `AsyncHushscript` with the same names (`await`
 `async for` on the lists); the examples below use the synchronous client.
 
 Async calls preserve `asyncio.CancelledError`. Some operations attach recovery information in
-the exception's `__notes__`. On Python 3.10, awaiting a canceled task can raise a new
-`CancelledError`; follow its `__context__` chain and read `__notes__` there too.
+the exception's `__notes__`.
 
 ## Inputs
 
@@ -415,8 +414,7 @@ minutes of the recording; medical mode and each translation target use more. Cur
 
 ## Requirements
 
-Python 3.10 or newer. CI covers 3.10, 3.11, 3.12, 3.13, 3.14, and 3.15.
-The 3.15 image builds final Python 3.15.0 from its checksum-pinned official source.
+Python 3.14 or newer. CI covers 3.14 and 3.15.
 `just build <version>` installs the built wheel with only runtime dependencies and imports it. The package is typed (`py.typed`).
 
 ## Links
@@ -442,11 +440,11 @@ Everything runs in containers; nothing touches a host toolchain. You need Docker
 [just](https://github.com/casey/just).
 
 ```sh
-just ci                 # lint, tests, conformance, examples and build for each version from 3.10 through 3.15
+just ci                 # lint, tests, conformance, examples and build for each version on 3.14 and 3.15
 just test 3.14          # unit tests with coverage on one interpreter
 just lint               # every static check
 just examples           # every program in examples/ against the conformance mock
-just build              # sdist and wheel, twine and wheel-contents checks, install on the default interpreter (3.10)
+just build              # sdist and wheel, twine and wheel-contents checks, install on the default interpreter (3.14)
 just regen              # regenerate openapi.json and src/hushscript/generated from the production spec; run it by hand when the API changes
 ```
 
@@ -461,6 +459,11 @@ CONFORMANCE_CONTEXT=../hushscript-sdk-conformance CONFORMANCE_DIR=../hushscript-
 `just test` reads the conformance repo's fixtures (`fixtures/hint-rendering.json`) from
 `CONFORMANCE_DIR`, which defaults to `../hushscript-sdk-conformance`; the hint-rendering test fails
 without them.
+
+`fuzz/fuzz_bodies.py` is an Atheris harness for the response mappers and the error parser. Run it on Linux x86_64
+with Python 3.14 (Atheris ships no wheels for other platforms) using
+`uv sync --group fuzz && PYTHONPATH=src python fuzz/fuzz_bodies.py -max_total_time=60`. The same property runs under
+Hypothesis in `tests/test_fuzz_target.py`, so `just test` needs no fuzzer.
 
 Runtime dependencies in `pyproject.toml` are compatible ranges on purpose: a library that pins exact
 versions breaks the resolvers of the projects that install it. Everything else is pinned: the dev

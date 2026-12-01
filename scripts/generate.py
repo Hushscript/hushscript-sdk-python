@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -214,14 +215,11 @@ def generate(source: str = DEFAULT_SPEC) -> None:
             shutil.copytree(child, target)
         else:
             shutil.copy2(child, target)
-    client_path = GENERATED / "client.py"
-    client_path.write_text(
-        client_path.read_text(encoding="utf-8").replace(
-            "from typing import Any, Self",
-            "from typing import Any\n\nfrom typing_extensions import Self",
-        ),
-        encoding="utf-8",
-    )
+    # openapi-python-client 0.30 emits httpx2, a second HTTP client; the SDK runs on httpx.
+    for module in GENERATED.rglob("*.py"):
+        text = module.read_text(encoding="utf-8")
+        if "httpx2" in text:
+            module.write_text(re.sub(r"\bhttpx2\b", "httpx", text), encoding="utf-8")
     shutil.rmtree(BUILD)
     generator_spec.unlink()
     (GENERATED / "catalog.py").write_text(catalog, encoding="utf-8")

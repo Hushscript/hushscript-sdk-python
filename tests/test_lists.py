@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import fields
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, cast
 
 import httpx
@@ -65,7 +65,7 @@ def test_list_walks_every_page_and_sends_a_cursor_only_after_the_first(
     assert routes.queries() == [{}, {"cursor": "c2"}, {"cursor": "c4"}]
     first = rows[0]
     assert isinstance(first, TranscriptSummary)
-    assert first.created_at == datetime(2023, 11, 14, 22, 13, 19, tzinfo=timezone.utc)
+    assert first.created_at == datetime(2023, 11, 14, 22, 13, 19, tzinfo=UTC)
     assert (first.title, first.language, first.duration_seconds, first.tags) == (
         "Call 1",
         None,
@@ -171,7 +171,7 @@ def test_the_deleted_records_page_and_keep_the_receipt_as_is(
     assert [(r.id, r.cause) for r in records] == [("tr_a", "manual"), ("tr_b", "future_cause")]
     assert records[0].receipt == receipt
     assert records[1].receipt is None
-    assert records[0].deleted_at == datetime(2023, 11, 14, 22, 21, 40, tzinfo=timezone.utc)
+    assert records[0].deleted_at == datetime(2023, 11, 14, 22, 21, 40, tzinfo=UTC)
     assert routes.requests[0].url.path == "/v1/transcripts/deleted"
     assert routes.queries() == [{}, {"cursor": "c1"}]
 
@@ -221,7 +221,7 @@ def test_a_job_maps_the_spec_fields_and_leaves_the_private_ones_out(
     )
     assert (job.declared_seconds, job.verified_seconds, job.actual_seconds) == (60, 59, 58)
     assert (job.billable_seconds, job.retry_of, job.transcript_id) == (60, "job_8", None)
-    assert job.created_at == datetime(2023, 11, 14, 22, 13, 20, tzinfo=timezone.utc)
+    assert job.created_at == datetime(2023, 11, 14, 22, 13, 20, tzinfo=UTC)
     assert job.options.speaker_detection is True
     assert job.options.language_code is None
     assert job.options.translation_targets == []
