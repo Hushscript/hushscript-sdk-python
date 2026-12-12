@@ -41,7 +41,7 @@ dev = [
   "pytest-randomly==5.1.0",
   "pytest-cov==7.1.0",
   "coverage==7.18.0",
-  "hypothesis==6.170.27",
+  "hypothesis==6.170.28",
   "mypy==2.4.1",
   "basedpyright==1.40.2",
   "ruff==0.17.6",
