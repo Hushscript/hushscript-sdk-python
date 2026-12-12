@@ -51,7 +51,7 @@ dev = [
   "check-wheel-contents==0.6.3",
   "twine==7.0.0",
   "hatchling==1.33.0",
-  "cyclonedx-bom==9.0.1",
+  "cyclonedx-bom==9.0.2",
 ]
 # Atheris 3.1.0 ships wheels for Linux x86_64 only (Python 3.12 to 3.14), so it stays out of the default dev
 # group and is used on 3.14 there.
