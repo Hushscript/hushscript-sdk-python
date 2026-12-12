@@ -46,7 +46,7 @@ dev = [
   "basedpyright==1.40.2",
   "ruff==0.17.6",
   "deptry==0.25.1",
-  "mutmut==3.9.0",
+  "mutmut==3.10.0",
   "pip-audit==2.10.1",
   "check-wheel-contents==0.6.3",
   "twine==7.0.0",
