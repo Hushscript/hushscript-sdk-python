@@ -41,17 +41,17 @@ dev = [
   "pytest-randomly==5.1.0",
   "pytest-cov==7.1.0",
   "coverage==7.18.0",
-  "hypothesis==6.170.27",
-  "mypy==2.4.1",
+  "hypothesis==6.177.1",
+  "mypy==2.5.0",
   "basedpyright==1.40.2",
-  "ruff==0.17.6",
+  "ruff==0.17.8",
   "deptry==0.25.1",
-  "mutmut==3.9.0",
+  "mutmut==3.10.0",
   "pip-audit==2.10.1",
   "check-wheel-contents==0.6.3",
   "twine==7.0.0",
   "hatchling==1.33.0",
-  "cyclonedx-bom==9.0.1",
+  "cyclonedx-bom==9.0.2",
 ]
 # Atheris 3.1.0 ships wheels for Linux x86_64 only (Python 3.12 to 3.14), so it stays out of the default dev
 # group and is used on 3.14 there.
