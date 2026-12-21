@@ -5,7 +5,7 @@
 
 ### Miscellaneous Chores
 
-* release 1.3.1 ([d424290](https://github.com/Hushscript/hushscript-sdk-python/commit/d424290cec7e6dbac0c7c55f53d41d3d5b08ceac))
+* **deps:** refresh the locked dependency set (cryptography 51.0.1, idna 3.22, urllib3 2.8.1 and others), dev tooling, CI actions and image pins
 
 ## [1.3.0](https://github.com/Hushscript/hushscript-sdk-python/compare/v1.2.1...v1.3.0) (2026-12-01)
 
