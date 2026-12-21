@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/Hushscript/hushscript-sdk-python/compare/v1.3.0...v1.3.1) (2026-12-21)
+
+
+### Miscellaneous Chores
+
+* release 1.3.1 ([d424290](https://github.com/Hushscript/hushscript-sdk-python/commit/d424290cec7e6dbac0c7c55f53d41d3d5b08ceac))
+
 ## [1.3.0](https://github.com/Hushscript/hushscript-sdk-python/compare/v1.2.1...v1.3.0) (2026-12-01)
 
 
