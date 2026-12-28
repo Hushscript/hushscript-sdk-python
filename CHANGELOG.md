@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.2](https://github.com/Hushscript/hushscript-sdk-python/compare/v1.3.1...v1.3.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* split subtitles between words in Chinese, Japanese, Thai, Lao, Khmer, Burmese and Tibetan, and caption slow speech to its end ([1ee931e](https://github.com/Hushscript/hushscript-sdk-python/commit/1ee931e9c7c250461630d43997bd8968790d9a9d))
+* text output joins two Chinese or Japanese utterances of one speaker without a space
+
 ## [1.3.1](https://github.com/Hushscript/hushscript-sdk-python/compare/v1.3.0...v1.3.1) (2026-12-21)
 
 
