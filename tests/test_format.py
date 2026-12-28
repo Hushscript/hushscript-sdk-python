@@ -14,8 +14,8 @@ from hypothesis import strategies as st
 
 from helpers import transcript_body
 from hushscript import Transcript, Utterance
+from hushscript._caption_lines import utf16_length, wrap_into_cues
 from hushscript.format import (
-    MAX_CAPTION_CHARS,
     MAX_CAPTION_LINES,
     MAX_CUE_MS,
     cue_text,
@@ -23,11 +23,10 @@ from hushscript.format import (
     round_half_up,
     segment_captions,
     timestamp,
-    utf16_length,
-    wrap_into_cues,
 )
 
 GOLDENS = golden_table.all_goldens()
+MAX_CAPTION_CHARS = 42
 
 
 def conformance_dir() -> Path:
@@ -56,7 +55,7 @@ def test_the_golden_list_is_exactly_what_the_suite_ships() -> None:
     scenario = json.loads(read("scenarios", "format-goldens.json"))
     checked = scenario["expect"]["result"]["checked"]
     listed = sorted(golden.file for golden in GOLDENS)
-    assert len(listed) == checked == golden_table.EXPECTED_COUNT == 72
+    assert len(listed) == checked == golden_table.EXPECTED_COUNT == 80
     assert len(set(listed)) == len(listed)
     shipped = sorted(path.name for path in (conformance_dir() / "fixtures/exports").iterdir())
     assert listed == shipped
@@ -73,15 +72,19 @@ def test_the_escapes_goldens_keep_a_carriage_return() -> None:
     assert "\r" in read("fixtures", "exports", "escapes.txt-default.txt")
 
 
+def wrap(text: str, span_ms: int = 0) -> list[str]:
+    return wrap_into_cues(text, span_ms, MAX_CAPTION_LINES, MAX_CUE_MS)
+
+
 def test_the_length_of_a_line_is_counted_in_utf16_code_units() -> None:
     emoji = "\U0001f600"
     assert utf16_length(emoji) == 2
     assert utf16_length("a\ud800b") == 3  # a lone surrogate is one unit and must not raise
     line = emoji * 21  # 42 units: one line
-    assert wrap_into_cues(line, MAX_CAPTION_CHARS, MAX_CAPTION_LINES) == [line]
-    assert wrap_into_cues(f"{line} x", MAX_CAPTION_CHARS, MAX_CAPTION_LINES) == [f"{line}\nx"]
+    assert wrap(line) == [line]
+    assert wrap(f"{line} x") == [f"{line}\nx"]
     # 22 emoji are 44 units: an overlong word keeps a line to itself.
-    assert wrap_into_cues(emoji * 22, MAX_CAPTION_CHARS, MAX_CAPTION_LINES) == [emoji * 22]
+    assert wrap(emoji * 22) == [emoji * 22]
 
 
 def test_an_astral_line_wraps_by_units_not_code_points() -> None:
@@ -95,7 +98,8 @@ def test_an_astral_line_wraps_by_units_not_code_points() -> None:
 
 def test_every_cue_is_capped_at_7000_ms_the_last_one_too() -> None:
     cues = segment_captions([utterance("word " * 8, 0, 60_000)])
-    assert [cue.end_ms - cue.start_ms for cue in cues] == [MAX_CUE_MS]
+    assert [cue.text for cue in cues] == ["word word word word"] * 2
+    assert [cue.end_ms - cue.start_ms for cue in cues] == [MAX_CUE_MS] * 2
     long = segment_captions([utterance("lorem ipsum " * 40, 0, 600_000)])
     assert len(long) > 1
     assert all(cue.end_ms - cue.start_ms <= MAX_CUE_MS for cue in long)
@@ -107,9 +111,9 @@ def test_rounding_is_half_up_not_half_even() -> None:
 
 def test_whitespace_is_the_javascript_set() -> None:
     # U+0085 and U+001C are Python spaces but not JavaScript's; U+FEFF is the reverse.
-    assert wrap_into_cues("a\u0085b", 42, 2) == ["a\u0085b"]
-    assert wrap_into_cues("a\x1cb", 42, 2) == ["a\x1cb"]
-    assert wrap_into_cues("a\ufeffb", 42, 2) == ["a b"]
+    assert wrap("a\u0085b") == ["a\u0085b"]
+    assert wrap("a\x1cb") == ["a\x1cb"]
+    assert wrap("a\ufeffb") == ["a b"]
     assert cue_text("one\n　\ntwo") == "one\ntwo"
     assert cue_text("x\v\ny") == "x\v\ny"  # \v is not a line break here
 

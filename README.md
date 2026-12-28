@@ -197,7 +197,8 @@ Path("meeting.txt").write_text(transcript.to_text(timestamps=True), encoding="ut
 ```
 
 The output is byte for byte what the Hushscript app exports. `to_srt` and `to_vtt` wrap lines into
-caption cues by default; pass `captions=False` for one cue per utterance.
+caption cues by default; pass `captions=False` for one cue per utterance. Scripts without spaces
+(Chinese, Japanese, Thai and others) wrap at word or phrase breaks with their own line length.
 
 ## Agents: sign up without a human account
 

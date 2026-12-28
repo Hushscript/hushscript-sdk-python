@@ -22,11 +22,12 @@ TRANSCRIPTS: Final = (
     "one-speaker",
     "over-hour",
     "translated",
+    "unspaced-scripts",
 )
 # Only this transcript has translation and cleaned goldens: `<name>.<variant>.<language>.<ext>`.
 LANGUAGE_TRANSCRIPT: Final = "translated"
 LANGUAGES: Final = ("es", "cleaned")
-EXPECTED_COUNT: Final = 72
+EXPECTED_COUNT: Final = 80
 
 
 @dataclass(frozen=True, slots=True)

@@ -11,31 +11,20 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
+from ._caption_lines import JS_SPACE, join_utterances, utf16_length, wrap_into_cues
+
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from .transcript import Utterance
 
-MAX_CAPTION_CHARS: Final = 42
 MAX_CAPTION_LINES: Final = 2
 MAX_CUE_MS: Final = 7000
-_ASTRAL: Final = 0x10000
 _MS_PER_HOUR: Final = 3_600_000
 _MS_PER_MINUTE: Final = 60_000
 _SECONDS_PER_HOUR: Final = 3600
 _SECONDS_PER_MINUTE: Final = 60
 
-# JavaScript's whitespace (the set `\s` and `String.prototype.trim` use): it has U+FEFF and lacks
-# U+0085 and the C0 separators that Python's `str.split()` treats as space.
-JS_SPACE: Final = "".join(
-    chr(code)
-    for code in (
-        *(9, 10, 11, 12, 13, 32, 0xA0, 0x1680),
-        *range(0x2000, 0x200B),
-        *(0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF),
-    )
-)
-_WORD: Final = re.compile(f"[^{re.escape(JS_SPACE)}]+")
 # An SRT reader takes a line holding "-->" for a timing line, so a run of dashes before ">" is cut
 # to "->" (a plain "-->" swap would turn "--->" back into "-->").
 _DASH_ARROW: Final = re.compile(r"-{2,}>")
@@ -54,57 +43,10 @@ def js_strip(text: str) -> str:
     return text.strip(JS_SPACE)
 
 
-def utf16_length(text: str) -> int:
-    """The length JavaScript reports for `text`; a lone surrogate counts as one unit."""
-    return len(text) + sum(1 for char in text if ord(char) >= _ASTRAL)
-
-
 def round_half_up(value: float) -> int:
     """`Math.round` for a non-negative value (Python's `round` rounds halves to even)."""
     floor = math.floor(value)
     return floor + 1 if value - floor >= 0.5 else floor  # noqa: PLR2004
-
-
-def _wrap_state(words: list[str], max_chars: int, max_lines: int) -> list[str]:
-    cues: list[str] = []
-    lines: list[str] = []
-    line = ""
-    line_length = 0
-
-    def flush_line() -> None:
-        nonlocal line, line_length
-        if line:
-            lines.append(line)
-        line, line_length = "", 0
-
-    def flush_cue() -> None:
-        flush_line()
-        if lines:
-            cues.append("\n".join(lines))
-        lines.clear()
-
-    for word in words:
-        word_length = utf16_length(word)
-        candidate = f"{line} {word}" if line else word
-        candidate_length = line_length + 1 + word_length if line else word_length
-        if candidate_length <= max_chars:
-            line, line_length = candidate, candidate_length
-            continue
-        flush_line()
-        if len(lines) >= max_lines:
-            flush_cue()
-        line, line_length = word, word_length
-    flush_cue()
-    return cues
-
-
-def wrap_into_cues(text: str, max_chars: int, max_lines: int) -> list[str]:
-    """Word-wraps `text` into cues of at most `max_lines` lines of `max_chars`; an overlong word
-    keeps a line to itself. Text without a word gives one empty cue."""
-    words = _WORD.findall(text)
-    if not words:
-        return [""]
-    return _wrap_state(words, max_chars, max_lines) or [""]
 
 
 def utterance_cues(utterances: Sequence[Utterance]) -> list[Cue]:
@@ -112,14 +54,14 @@ def utterance_cues(utterances: Sequence[Utterance]) -> list[Cue]:
 
 
 def segment_captions(utterances: Sequence[Utterance]) -> list[Cue]:
-    """Re-cuts utterances into readable cues: lines of at most 42 characters, two lines to a cue,
-    the utterance span split by character share, and every cue, the last of an utterance included,
-    capped at 7000 ms. Positions come from the cumulative character share, so the cap never shifts
-    a later cue."""
+    """Re-cuts utterances into readable cues: two lines to a cue, each as long as its script allows
+    (`_caption_lines`), the utterance span split by character share, and every cue, the last of an
+    utterance included, capped at 7000 ms. Slow speech gets shorter cues. Positions come from the
+    cumulative character share, so the cap never shifts a later cue."""
     out: list[Cue] = []
     for utterance in utterances:
-        chunks = wrap_into_cues(utterance.text, MAX_CAPTION_CHARS, MAX_CAPTION_LINES)
         span = max(0, utterance.end_ms - utterance.start_ms)
+        chunks = wrap_into_cues(utterance.text, span, MAX_CAPTION_LINES, MAX_CUE_MS)
         total = sum(utf16_length(chunk) for chunk in chunks) or 1
         accumulated = 0
         for index, text in enumerate(chunks):
@@ -191,7 +133,7 @@ def _blocks(utterances: Sequence[Utterance], *, merge: bool) -> list[_Block]:
     blocks: list[_Block] = []
     for utterance in utterances:
         if merge and blocks and blocks[-1].speaker == utterance.speaker:
-            blocks[-1].text += " " + utterance.text
+            blocks[-1].text = join_utterances(blocks[-1].text, utterance.text)
             continue
         blocks.append(
             _Block(utterance.speaker, utterance.speaker_name, utterance.start_ms, utterance.text)
