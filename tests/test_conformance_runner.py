@@ -48,7 +48,7 @@ def test_format_uses_only_prepared_fixtures(tmp_path: Path, *, asynchronous: boo
         with Hushscript(runner.TEST_TOKEN) as hs:
             result = runner._call(hs, call, files, None)  # pyright: ignore[reportPrivateUsage]
 
-    assert result == {"checked": 72, "mismatches": []}
+    assert result == {"checked": 80, "mismatches": []}
     assert len(requested) == len(expected)
     for name in expected:
         assert files.text(name).encode("utf-8") == (fixtures / name).read_bytes()
