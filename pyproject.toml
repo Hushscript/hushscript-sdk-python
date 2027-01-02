@@ -43,7 +43,7 @@ dev = [
   "coverage==7.18.0",
   "hypothesis==6.177.1",
   "mypy==2.5.0",
-  "basedpyright==1.40.2",
+  "basedpyright==1.40.3",
   "ruff==0.17.8",
   "deptry==0.25.1",
   "mutmut==3.10.0",
